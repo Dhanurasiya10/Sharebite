@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareBite - Food Listing</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/fontawesome/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="logo/logo.svg">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <i class="fas fa-utensils"></i>
+        <span>ShareBite</span>
+      </a>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="#" onclick="window.location.href='index.html#features'" class="nav-link">How It Works</a></li>
+        <li><a href="foodlisting.html" class="nav-link active">Listings</a></li>
+        <li><a href="#" onclick="window.location.href='index.html#about'" class="nav-link">About</a></li>
+      </ul>
+
+      <div class="user-actions">
+        <button id="themeToggle" class="theme-toggle" title="Toggle Dark Mode">
+          <i class="fas fa-moon"></i>
+        </button>
+
+        <!-- Language Selector -->
+        <div id="languageSelector" class="language-selector">
+          <button class="language-selector-button" title="Change Language">
+            <span class="language-flag">EN</span>
+          </button>
+          <div class="language-dropdown">
+            <div class="language-option" data-lang="en">
+              <span class="lang-flag">ᴇɴ</span>
+              <span class="lang-name">English</span>
+            </div>
+            <div class="language-option" data-lang="hi">
+              <span class="lang-flag">ʜɪ</span>
+              <span class="lang-name">हिन्दी</span>
+            </div>
+            <div class="language-option" data-lang="bn">
+              <span class="lang-flag">🇧🇳</span>
+              <span class="lang-name">বাংলা</span>
+            </div>
+            <div class="language-option" data-lang="mr">
+              <span class="lang-flag">ᴍʀ</span>
+              <span class="lang-name">मराठी</span>
+            </div>
+            <div class="language-option" data-lang="ta">
+              <span class="lang-flag">ᴛᴀ</span>
+              <span class="lang-name">தமிழ்</span>
+            </div>
+            <div class="language-option" data-lang="te">
+              <span class="lang-flag">ᴛᴇ</span>
+              <span class="lang-name">తెలుగు</span>
+            </div>
+            <div class="language-option" data-lang="gu">
+              <span class="lang-flag">ɢᴜ</span>
+              <span class="lang-name">ગુજરાતી</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="notification-bell" id="notificationBell" style="display: none;">
+          <i class="fas fa-bell"></i>
+          <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+          <div class="notification-panel" id="notificationPanel">
+            <div class="notification-header">Claimed Food Items</div>
+            <div id="notificationList">
+              <div class="text-center p-3 text-muted">No claimed items yet</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="role-switch" id="roleSwitch">
+          <i class="fas fa-exchange-alt"></i>
+          <span id="currentRole">Donor</span>
+        </button>
+
+        <button class="login-btn" onclick="window.location.href='login.html'">Login</button>
+      </div>
+
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Food Listings Section -->
+  <section id="listings" class="listings">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Food Listings</h2>
+        <p class="section-subtitle">Available fresh food waiting to be collected</p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="restaurant">Restaurant</button>
+          <button class="filter-btn" data-filter="household">Household</button>
+          <button class="filter-btn" data-filter="bakery">Bakery</button>
+        </div>
+
+        <div class="dropdown-check-container" style="position: relative;">
+          <button class="filter-btn" id="dietary-filter-btn">
+            <span>Dietary Filters</span>
+            <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+          </button>
+          <div class="glass-card" id="dietary-dropdown"
+            style="display:none; position: absolute; top: 100%; left: 0; padding: 1rem; z-index: 10; margin-top: 5px; min-width: 200px;">
+            <label style="display:block; margin-bottom: 0.5rem;"><input type="checkbox" name="dietary-filter"
+                value="vegetarian"> Vegetarian</label>
+            <label style="display:block; margin-bottom: 0.5rem;"><input type="checkbox" name="dietary-filter"
+                value="vegan"> Vegan</label>
+            <label style="display:block; margin-bottom: 0.5rem;"><input type="checkbox" name="dietary-filter"
+                value="gluten-free"> Gluten-Free</label>
+            <label style="display:block; margin-bottom: 0.5rem;"><input type="checkbox" name="dietary-filter"
+                value="dairy-free"> Dairy-Free</label>
+            <label style="display:block; margin-bottom: 0.5rem;"><input type="checkbox" name="dietary-filter"
+                value="non-vegetarian"> Non-Vegetarian</label>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search location or food..." />
+        </div>
+
+        <button class="view-map-btn" onclick="window.location.href='map.html'">
+
+          <i class="fas fa-map-marked-alt" style="color: var(--primary);"></i> Map View
+        </button>
+        <button class="add-listing-btn" id="addListingBtn">
+          <i class="fas fa-plus"></i> Add Listing
+        </button>
+      </div>
+
+      <!-- Food Cards Grid -->
+      <div class="food-grid" id="foodGrid">
+        <!-- Javascript will populate this -->
+        <div class="text-center w-100" style="grid-column: 1/-1; padding: 2rem;">
+          <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Listing Modal -->
+  <div class="modal" id="addListingModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center;">
+    <div class="glass-card"
+      style="width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 0; background: var(--bg-white);">
+      <div class="modal-header"
+        style="padding: 1.5rem; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0;">Add Food Listing</h3>
+        <button class="close-modal"
+          style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.5rem;">
+        <!-- Progress Bar -->
+        <div class="form-progress"
+          style="display: flex; justify-content: space-between; margin-bottom: 2rem; position: relative;">
+          <div class="progress-step active" data-step="1" style="text-align: center; z-index: 1;">
+            <div class="step-circle"
+              style="width: 30px; height: 30px; background: var(--primary-green); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px;">
+              1</div>
+            <span class="step-label" style="font-size: 0.8rem;">Details</span>
+          </div>
+          <div class="progress-step" data-step="2" style="text-align: center; z-index: 1;">
+            <div class="step-circle"
+              style="width: 30px; height: 30px; background: var(--border-light); color: var(--text-muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px;">
+              2</div>
+            <span class="step-label" style="font-size: 0.8rem;">Pickup</span>
+          </div>
+          <div class="progress-step" data-step="3" style="text-align: center; z-index: 1;">
+            <div class="step-circle"
+              style="width: 30px; height: 30px; background: var(--border-light); color: var(--text-muted); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px;">
+              3</div>
+            <span class="step-label" style="font-size: 0.8rem;">Photo</span>
+          </div>
+          <!-- Line -->
+          <div
+            style="position: absolute; top: 15px; left: 0; width: 100%; height: 2px; background: var(--border-light); z-index: 0;">
+          </div>
+        </div>
+
+        <form class="listing-form" id="listingForm" novalidate>
+          <!-- Step 1: Food Details -->
+          <div class="form-step active" data-step="1">
+            <h4 style="margin-bottom: 1rem;">Tell us about the food</h4>
+            <div class="form-group" style="margin-bottom: 1rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Food Type *</label>
+              <input type="text" id="foodType" placeholder="e.g., Pizza, Sandwiches"
+                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Quantity *</label>
+                <input type="text" id="quantity" placeholder="e.g., 10 portions"
+                  style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+              </div>
+              <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Category *</label>
+                <select id="category"
+                  style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
+                  <option value="">Select Category</option>
+                  <option value="restaurant">Restaurant</option>
+                  <option value="household">Household</option>
+                  <option value="bakery">Bakery</option>
+                  <option value="event">Event</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description</label>
+              <textarea id="description" rows="3" placeholder="Additional details..."
+                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-family: inherit;"></textarea>
+            </div>
+          </div>
+
+          <!-- Step 2: Pickup Info -->
+          <div class="form-step" data-step="2" style="display: none;">
+            <h4 style="margin-bottom: 1rem;">Pickup Details</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Fresh Until *</label>
+                <input type="datetime-local" id="freshUntil"
+                  style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+              </div>
+              <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Time *</label>
+                <input type="time" id="pickupTime"
+                  style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Location *</label>
+              <input type="text" id="location" placeholder="Address or landmark"
+                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+              <div id="map"
+                style="display:none; margin-top:10px; height: 400px; width: 100%; border-radius: 8px; border: 2px solid var(--border-light); z-index: 1;">
+              </div>
+              <input type="hidden" id="latitude" />
+              <input type="hidden" id="longitude" />
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Contact *</label>
+              <input type="text" id="contact" placeholder="Phone/Email"
+                style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-light); border-radius: var(--radius-sm);" />
+            </div>
+          </div>
+
+          <!-- Step 3: Photo -->
+          <div class="form-step" data-step="3" style="display: none;">
+            <h4 style="margin-bottom: 1rem;">Add Photo (Optional)</h4>
+            <div class="field-upload-area" id="photoUpload"
+              style="border: 2px dashed var(--border-light); padding: 2rem; text-align: center; border-radius: var(--radius-md); cursor: pointer;">
+              <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--text-muted);"></i>
+              <p>Click to upload image</p>
+              <input type="file" id="photo" accept="image/*" style="display: none" />
+            </div>
+            <div id="imagePreview"
+              style="margin-top: 1rem; max-height: 200px; overflow: hidden; border-radius: var(--radius-sm);"></div>
+          </div>
+
+          <div class="form-navigation" style="margin-top: 2rem; display: flex; justify-content: space-between;">
+            <button type="button" class="btn" id="prevStep"
+              style="display: none; background: var(--border-light);">Previous</button>
+            <button type="button" class="btn" id="cancelForm"
+              style="margin-left: auto; margin-right: 1rem; background: transparent; color: var(--text-muted);">Cancel</button>
+            <button type="button" class="btn btn-primary" id="nextStep">Next</button>
+            <button type="button" class="btn btn-primary" id="submitForm" style="display: none;">Submit Listing</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-white); z-index: 5000; justify-content: center; align-items: center;">
+    <div class="text-center">
+      <i class="fas fa-spinner fa-spin fa-3x text-primary"></i>
+      <p style="margin-top: 1rem;">Loading...</p>
+    </div>
+  </div>
+
+  <script src="js/shared/sharebite-core.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/languages.js"></script>
+  <script src="js/foodlisting.js"></script>
+
+  <!-- Navigation Script -->
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const navMenu = document.getElementById('navMenu');
+    hamburger.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+    });
+
+    // Language selector setup
+    function setupLanguageSelector() {
+      const languageSelector = document.getElementById('languageSelector');
+      const selectorButton = document.querySelector('.language-selector-button');
+      const dropdown = document.querySelector('.language-dropdown');
+      const languageOptions = document.querySelectorAll('.language-option');
+      const languageFlag = document.querySelector('.language-flag');
+
+      // Initialize language flag based on localStorage
+      if (window.languageSwitcher) {
+        const currentLang = window.languageSwitcher.currentLanguage || 'en';
+        const currentOption = document.querySelector(`[data-lang="${currentLang}"]`);
+        if (currentOption) {
+          const langFlag = currentOption.querySelector('.lang-flag').textContent;
+          languageFlag.textContent = langFlag;
+          currentOption.classList.add('active');
+        }
+      }
+
+      selectorButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('active');
+      });
+
+      languageOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          const lang = option.getAttribute('data-lang');
+          const langName = option.querySelector('.lang-flag').textContent;
+          languageFlag.textContent = langName;
+          if (window.languageSwitcher) {
+            window.languageSwitcher.setLanguage(lang);
+            console.log('Language set to:', lang);
+          }
+          languageOptions.forEach(opt => opt.classList.remove('active'));
+          option.classList.add('active');
+          dropdown.classList.remove('active');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!languageSelector.contains(e.target)) {
+          dropdown.classList.remove('active');
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupLanguageSelector);
+    } else {
+      setupLanguageSelector();
+    }
+  </script>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <i class="fas fa-utensils"></i>
+          <span>ShareBite</span>
+        </div>
+        <p>Making a difference, one meal at a time. Join us in the fight against food waste and hunger.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#features">How It Works</a></li>
+          <li><a href="foodlisting.html">Listings</a></li>
+          <li><a href="#" onclick="window.location.href='index.html#about'">About Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>For Donors</h4>
+        <ul>
+          <li><a href="foodlisting.html">List Food</a></li>
+          <li><a href="donor-guidelines.html">Guidelines</a></li>
+          <li><a href="track-impact.html">Track Impact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>For Collectors</h4>
+        <ul>
+          <li><a href="foodlisting.html">Find Food</a></li>
+          <li><a href="ngo-register.html">Register NGO</a></li>
+          <li><a href="login.html">Volunteer Login</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>Made with 💚 by <strong>Angela Bera</strong></p>
+      <p>&copy; 2026 ShareBite. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <button id="backToTop" aria-label="Back to top" type="button">
+  <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</button>
+
+  <script src="js/script.js"></script>
+  
+</body>
+
+</html>
